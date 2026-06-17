@@ -1,0 +1,50 @@
+openapi: 3.0.3
+info:
+  title: URL Shortener API
+  version: 1.0.0
+  description: >
+    This contract is written BEFORE any implementation. It is the single
+    source of truth. The code and the tests are derived from it, never the
+    other way around.
+paths:
+  /shorten:
+    post:
+      summary: Create a short code for a long URL
+      operationId: shorten
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShortenRequest'
+      responses:
+        '201':
+          description: Short code created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShortenResponse'
+        '400':
+          description: Invalid request
+components:
+  schemas:
+    ShortenRequest:
+      type: object
+      required: [url]
+      additionalProperties: false
+      properties:
+        url:
+          type: string
+          format: uri
+          minLength: 1
+    ShortenResponse:
+      type: object
+      required: [original_url, short_code]
+      additionalProperties: false
+      properties:
+        original_url:
+          type: string
+        short_code:
+          type: string
+          description: Exactly 7 lowercase hex characters.
+          pattern: '^[0-9a-f]{7}$'
